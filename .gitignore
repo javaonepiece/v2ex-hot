@@ -3,6 +3,7 @@ pending.json
 ai_summaries.json
 last_card.md
 v2ex_push.log
+history/
 __pycache__/
 *.pyc
 .tmp*

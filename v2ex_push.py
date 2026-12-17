@@ -10,7 +10,8 @@ V2EX 热门 Top20 -> AI 总结 -> GitHub Pages -> 钉钉卡片
   2) 由 AI 阅读 pending.json，写入 ai_summaries.json：
      {"overview": "本期整体速览", "summaries": ["第1条总结", ... 共20条]}
   3) python3 v2ex_push.py publish
-     校验总结 -> 生成并发布 GitHub Pages -> 等待页面生效 -> 发送钉钉 actionCard。
+     校验总结 -> 生成"本期独立快照页 history/时间.html"并同步更新首页
+     -> 发布 GitHub Pages -> 等待快照页生效 -> 发送指向该快照的钉钉 actionCard。
 
 可选参数：
   publish --skip-publish  只生成本地 index.html，不提交 GitHub、不发钉钉
@@ -271,79 +272,81 @@ def gh_token():
     raise RuntimeError("未找到 GitHub 登录凭证")
 
 
-def publish_page(page_html):
+def github_request(method, path, body=None, timeout=25):
+    token = gh_token()
+    data = json.dumps(body).encode("utf-8") if body is not None else None
+    req = urllib.request.Request(
+        "https://api.github.com" + path,
+        data=data,
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Accept": "application/vnd.github+json",
+            "User-Agent": "v2ex-hot-push",
+            "Content-Type": "application/json",
+        },
+        method=method,
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            raw = resp.read().decode("utf-8")
+            return json.loads(raw) if raw else {}
+    except urllib.error.HTTPError as e:
+        detail = e.read().decode("utf-8", "ignore")[:300]
+        raise RuntimeError(f"GitHub {method} {path} HTTP {e.code}: {detail}") from None
+
+
+def publish_site(files, message):
+    """用一个原子 commit 同时更新多个文件，避免首页与本期快照不同步。"""
     g = github_config()
     repo, branch = g["repo"], g.get("branch", "main")
-    token = gh_token()
-    api = f"https://api.github.com/repos/{repo}/contents/index.html"
-    headers = {
-        "Authorization": f"Bearer {token}",
-        "Accept": "application/vnd.github+json",
-        "User-Agent": "v2ex-hot-push",
-        "Content-Type": "application/json",
-    }
-    content_b64 = base64.b64encode(page_html.encode("utf-8")).decode("ascii")
-    last_err = ""
+    branch_path = urllib.parse.quote(branch, safe="")
+    last_err = None
     for attempt in range(3):
-        sha = None
         try:
-            req = urllib.request.Request(
-                api + f"?ref={urllib.parse.quote(branch)}",
-                headers={k: v for k, v in headers.items() if k != "Content-Type"},
-            )
-            with urllib.request.urlopen(req, timeout=20) as resp:
-                sha = json.loads(resp.read().decode("utf-8")).get("sha")
-        except urllib.error.HTTPError as e:
-            if e.code != 404:
-                last_err = f"GET contents HTTP {e.code}: {e.read().decode('utf-8', 'ignore')[:200]}"
-            elif e.code == 404:
-                last_err = ""
+            ref = github_request("GET", f"/repos/{repo}/git/ref/heads/{branch_path}")
+            parent_sha = ref["object"]["sha"]
+            parent = github_request("GET", f"/repos/{repo}/git/commits/{parent_sha}")
+            base_tree = parent["tree"]["sha"]
+
+            entries = []
+            for path, content in files.items():
+                blob = github_request("POST", f"/repos/{repo}/git/blobs", {
+                    "content": base64.b64encode(content.encode("utf-8")).decode("ascii"),
+                    "encoding": "base64",
+                })
+                entries.append({
+                    "path": path,
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": blob["sha"],
+                })
+
+            tree = github_request("POST", f"/repos/{repo}/git/trees", {
+                "base_tree": base_tree,
+                "tree": entries,
+            })
+            commit = github_request("POST", f"/repos/{repo}/git/commits", {
+                "message": message,
+                "tree": tree["sha"],
+                "parents": [parent_sha],
+            })
+            github_request("PATCH", f"/repos/{repo}/git/refs/heads/{branch_path}", {
+                "sha": commit["sha"],
+                "force": False,
+            })
+            return commit["sha"][:7]
         except Exception as e:  # noqa: BLE001
-            last_err = f"GET contents {e}"
-
-        if last_err and not last_err.startswith("GET contents HTTP 404"):
+            last_err = e
             if attempt < 2:
-                time.sleep(1.5)
+                time.sleep(1.5 * (attempt + 1))
                 continue
-            raise RuntimeError(last_err)
-
-        body = {
-            "message": f"update V2EX hot page {now_cn().strftime('%Y-%m-%d %H:%M')}",
-            "content": content_b64,
-            "branch": branch,
-        }
-        if sha:
-            body["sha"] = sha
-        try:
-            req = urllib.request.Request(
-                api,
-                data=json.dumps(body).encode("utf-8"),
-                headers=headers,
-                method="PUT",
-            )
-            with urllib.request.urlopen(req, timeout=25) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
-            return data.get("commit", {}).get("sha", "")[:7]
-        except urllib.error.HTTPError as e:
-            detail = e.read().decode("utf-8", "ignore")[:200]
-            last_err = f"PUT contents HTTP {e.code}: {detail}"
-            if e.code in (409, 422) and attempt < 2:
-                time.sleep(1.5)
-                continue
-            raise RuntimeError(last_err)
-        except Exception as e:  # noqa: BLE001
-            last_err = f"PUT contents {e}"
-            if attempt < 2:
-                time.sleep(1.5)
-                continue
-            raise RuntimeError(last_err)
-    raise RuntimeError(last_err or "GitHub 页面发布失败")
+            raise
+    raise last_err or RuntimeError("GitHub 页面发布失败")
 
 
-def wait_for_page(build_id, timeout=75):
-    g = github_config()
-    sep = "&" if "?" in g["pages_url"] else "?"
-    url = f"{g['pages_url']}{sep}v={build_id}"
+def wait_for_page(page_url, build_id, timeout=90):
+    sep = "&" if "?" in page_url else "?"
+    url = f"{page_url}{sep}v={build_id}"
     deadline = time.time() + timeout
     while time.time() < deadline:
         try:
@@ -448,7 +451,7 @@ def build_page(pending, overview, summaries, build_id, now):
   <header>
     <div class="kicker">V2EX · HOT TOP {TOP_N}</div>
     <h1>V2EX 热榜 Top {TOP_N}</h1>
-    <p class="sub">更新于 {ts}（北京时间） · 工作日 09:00–18:00 每小时自动更新<br>数据来源：global.v2ex.co 热门榜 · 标题与内容由 AI 提炼</p>
+    <p class="sub">更新于 {ts}（北京时间） · 每天 09:00–18:00 每小时自动更新<br>数据来源：global.v2ex.co 热门榜 · 标题与内容由 AI 提炼</p>
   </header>
 
   <section class="overview">
@@ -465,7 +468,7 @@ def build_page(pending, overview, summaries, build_id, now):
 {items_html}
   </main>
 
-  <footer>由定时任务自动抓取、AI 总结并发布到 GitHub Pages<br>页面构建标识：{build_id}</footer>
+  <footer>本页为 {ts}（北京时间）的独立快照，后续更新不会覆盖<br>由定时任务自动抓取、AI 总结并发布到 GitHub Pages · 构建 {build_id}</footer>
 </div>
 </body>
 </html>
@@ -535,30 +538,41 @@ def do_publish(skip_publish=False, skip_send=False):
     pending = load_pending()
     overview, summaries = load_ai_output(pending["items"])
     now = now_cn()
-    build_id = str(int(now.timestamp()))
+    run_id = now.strftime("%Y%m%d-%H%M%S")
+    build_id = run_id
+    snapshot_path = f"history/{run_id}.html"
+    g = github_config()
+    snapshot_url = g["pages_url"].rstrip("/") + f"/{snapshot_path}"
     page_html = build_page(pending, overview, summaries, build_id, now)
+
     HTML_PATH.write_text(page_html, encoding="utf-8")
+    snapshot_file = BASE_DIR / snapshot_path
+    snapshot_file.parent.mkdir(parents=True, exist_ok=True)
+    snapshot_file.write_text(page_html, encoding="utf-8")
 
     if skip_publish:
-        log(f"PREVIEW build_id={build_id} bytes={len(page_html.encode('utf-8'))}")
-        print(f"PREVIEW OK {HTML_PATH} build_id={build_id}")
+        log(f"PREVIEW build_id={build_id} bytes={len(page_html.encode('utf-8'))} snapshot={snapshot_path}")
+        print(f"PREVIEW OK {HTML_PATH} build_id={build_id} snapshot={snapshot_url}")
         return
 
-    commit = publish_page(page_html)
-    log(f"PAGE published commit={commit} build_id={build_id}")
-    page_live = wait_for_page(build_id, timeout=75)
-    log(f"PAGE live_check build_id={build_id} live={page_live}")
+    commit = publish_site(
+        {snapshot_path: page_html, "index.html": page_html},
+        f"update V2EX hot page {now.strftime('%Y-%m-%d %H:%M')} [{run_id}]",
+    )
+    log(f"PAGE published commit={commit} build_id={build_id} snapshot={snapshot_path}")
+    page_live = wait_for_page(snapshot_url, build_id, timeout=90)
+    log(f"PAGE live_check build_id={build_id} url={snapshot_url} live={page_live}")
 
     if skip_send:
-        print(f"PUBLISHED commit={commit} build_id={build_id} live={page_live} (skip send)")
+        print(f"PUBLISHED commit={commit} build_id={build_id} live={page_live} snapshot={snapshot_url} (skip send)")
         return
 
-    g = github_config()
-    btn_url = g["pages_url"].rstrip("/") + f"/?v={build_id}"
+    # 卡片必须指向本期独立快照，后续更新首页不会改变该卡片看到的详情
+    btn_url = snapshot_url
     card_text = build_card_text(pending, now, btn_url, 5)
     CARD_PATH.write_text(card_text, encoding="utf-8")
     title = f"V2EX 热榜 Top{TOP_N} · {now.strftime('%m-%d %H:%M')}"
-    send_dingtalk_card(title, card_text, "查看完整榜单与 AI 总结", btn_url)
+    send_dingtalk_card(title, card_text, "查看本期完整榜单与 AI 总结", btn_url)
     line = f"OK build_id={build_id} commit={commit} live={page_live} card_url={btn_url}"
     log(line)
     print(line)
