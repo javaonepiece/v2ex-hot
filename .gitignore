@@ -1,0 +1,8 @@
+config.json
+pending.json
+ai_summaries.json
+last_card.md
+v2ex_push.log
+__pycache__/
+*.pyc
+.tmp*
