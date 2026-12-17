@@ -471,14 +471,14 @@ def build_page(pending, overview, summaries, build_id, now):
 '''
 
 
-def build_card_text(pending, now, n_head=5):
+def build_card_text(pending, now, page_url, n_head=5):
     ts = now.strftime("%m-%d %H:%M")
     lines = [f"### V2EX 热榜 Top{TOP_N} · {ts}", ""]
     for it in pending["items"][:n_head]:
         title = md_escape(clean_inline(it["title"], 70))
-        lines.append(f"**{it['rank']}.** {title}")
+        lines.append(f"**{it['rank']}.** [{title}]({page_url})")
         lines.append("")
-    lines.append("完整 20 条标题与 AI 总结已更新，点击下方按钮查看。")
+    lines.append("完整 20 条标题与 AI 总结已更新，点击任一标题或下方按钮查看。")
     return "\n".join(lines)
 
 
@@ -554,7 +554,7 @@ def do_publish(skip_publish=False, skip_send=False):
 
     g = github_config()
     btn_url = g["pages_url"].rstrip("/") + f"/?v={build_id}"
-    card_text = build_card_text(pending, now, 5)
+    card_text = build_card_text(pending, now, btn_url, 5)
     CARD_PATH.write_text(card_text, encoding="utf-8")
     title = f"V2EX 热榜 Top{TOP_N} · {now.strftime('%m-%d %H:%M')}"
     send_dingtalk_card(title, card_text, "查看完整榜单与 AI 总结", btn_url)
