@@ -256,18 +256,19 @@ def github_config():
 
 
 def gh_token():
-    # 优先使用环境变量，否则读取 gh CLI 的登录凭证（不打印、不外传）
+    # 优先读取 gh CLI 的登录凭证（已验证可发布本仓库），不打印、不外传
+    p = Path(os.path.expanduser("~/.config/gh/hosts.yml"))
+    if p.exists():
+        for line in p.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if line.startswith("oauth_token:"):
+                tok = line.split(":", 1)[1].strip().strip('"').strip("'")
+                if tok:
+                    return tok
     env_tok = (os.environ.get("GITHUB_TOKEN") or "").strip()
     if env_tok:
         return env_tok
-    p = Path(os.path.expanduser("~/.config/gh/hosts.yml"))
-    if not p.exists():
-        raise RuntimeError("未找到 GitHub 登录凭证")
-    for line in p.read_text(encoding="utf-8").splitlines():
-        line = line.strip()
-        if line.startswith("oauth_token:"):
-            return line.split(":", 1)[1].strip().strip('"').strip("'")
-    raise RuntimeError("gh 凭证里没有 oauth_token")
+    raise RuntimeError("未找到 GitHub 登录凭证")
 
 
 def publish_page(page_html):
