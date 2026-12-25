@@ -1,13 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-
-注：ai_summaries.json 采用新格式（中文标题 + 去重 + 详细分段总结）：
-  {"overview": "本期整体速览（不超过 120 字）",
-   "items": [{"rank": 1, "title": "中文标题（原帖标题已清楚可省略）",
-              "summary": "要点1\n要点2\n要点3"}, ... 去重后 8-20 条]}
-  重复/同质话题不写入 items 即视为过滤。旧的 {"overview","summaries":[...]} 格式仍兼容。
-
 V2EX 热门 Top20 -> AI 总结 -> GitHub Pages -> 钉钉卡片
 
 分两步执行（由定时任务 agent 在中间生成 AI 总结）：
@@ -51,13 +44,10 @@ AI_PATH = BASE_DIR / "ai_summaries.json"
 HTML_PATH = BASE_DIR / "index.html"
 CARD_PATH = BASE_DIR / "last_card.md"
 LOG_PATH = BASE_DIR / "v2ex_push.log"
-FEED_PATH = BASE_DIR / "feed.json"
-FEED_KEEP_DAYS = 30  # 合集索引保留天数，页面端再按最近 7 天筛选
 
 HOT_URL = "https://global.v2ex.co/?tab=hot"
 SITE_BASE = "https://global.v2ex.co"
 TOP_N = 20
-EXCLUDED_NODES = {"推广"}
 CN_TZ = timezone(timedelta(hours=8))
 
 UA = "Mozilla/5.0"
@@ -131,10 +121,6 @@ def parse_hot(html_text):
         if not m:
             continue
         tid = m.group(1)
-        node_el = cell.select_one("a.node")
-        node = clean_inline(node_el.get_text(" ", strip=True)) if node_el else ""
-        if node in EXCLUDED_NODES:
-            continue
         if tid in seen:
             continue
         seen.add(tid)
@@ -142,10 +128,12 @@ def parse_hot(html_text):
         if not title:
             continue
 
+        node_el = cell.select_one("a.node")
         author_el = cell.select_one(".topic_info a[href^='/member/']")
         time_el = cell.select_one(".topic_info span[title]")
         info_text = clean_inline(cell.select_one(".topic_info").get_text(" ", strip=True)) if cell.select_one(".topic_info") else ""
         rm = re.search(r"(\d+)\s+repl(?:y|ies)", info_text, re.I)
+        node = clean_inline(node_el.get_text(" ", strip=True)) if node_el else ""
         author = clean_inline(author_el.get_text(" ", strip=True)) if author_el else ""
         published = clean_inline(time_el.get("title", "")) if time_el else ""
 
@@ -229,90 +217,33 @@ def load_pending():
     return data
 
 
-def _split_summary(raw):
-    if isinstance(raw, list):
-        parts = [str(x or "").strip() for x in raw]
-    else:
-        parts = [x.strip() for x in str(raw or "").replace("\r", "").split("\n")]
-    parts = [re.sub(r"[ \t]+", " ", x).strip() for x in parts]
-    return [x for x in parts if x]
-
-
 def load_ai_output(items):
     if not AI_PATH.exists():
-        raise RuntimeError("缺少 ai_summaries.json，请先由 AI 生成中文标题与详细总结后写入该文件")
+        raise RuntimeError("缺少 ai_summaries.json，请先由 AI 生成 20 条总结后写入该文件")
     data = json.loads(AI_PATH.read_text(encoding="utf-8"))
-    by_rank = {it["rank"]: it for it in items}
+    overview = ""
+    summaries = data
+    if isinstance(data, dict):
+        overview = clean_inline(str(data.get("overview") or ""), 180)
+        summaries = data.get("summaries")
+    if not isinstance(summaries, list):
+        raise RuntimeError("ai_summaries.json 格式错误：summaries 应为长度 20 的数组")
+    if len(summaries) < TOP_N:
+        raise RuntimeError(f"ai_summaries.json 只有 {len(summaries)} 条总结，需要 {TOP_N} 条")
 
-    # 新格式：{"overview": "...", "items": [{"rank","title","summary"}, ...]}
-    if isinstance(data, dict) and isinstance(data.get("items"), list):
-        overview = clean_inline(str(data.get("overview") or ""), 160)
-        entries, used = [], set()
-        for i, raw in enumerate(data["items"], 1):
-            if not isinstance(raw, dict):
-                raise RuntimeError(f"items 第 {i} 项必须是对象")
-            rank = raw.get("rank")
-            if not isinstance(rank, int) or rank not in by_rank:
-                raise RuntimeError(f"items 第 {i} 项 rank 非法：{rank!r}")
-            if rank in used:
-                raise RuntimeError(f"rank {rank} 重复出现")
-            used.add(rank)
-            src = by_rank[rank]
-            orig_title = src["title"]
-            title = clean_inline(str(raw.get("title") or ""), 80) or orig_title
-            has_cn = bool(re.search(r"[\u4e00-\u9fff]", title))
-            if re.search(r"[A-Za-z]{4,}", title) and not has_cn:
-                raise RuntimeError(f"rank {rank} 的 title 没有翻译成中文：{title}")
-            if not has_cn and re.search(r"[A-Za-z]{4,}", orig_title):
-                raise RuntimeError(f"rank {rank} 的原标题含外文，请提供中文 title")
-            parts = _split_summary(raw.get("summary"))
-            total = sum(len(x) for x in parts)
-            if total < 60:
-                raise RuntimeError(f"rank {rank} 的总结过短（{total} 字），要求更详细")
-            if total > 800:
-                raise RuntimeError(f"rank {rank} 的总结过长（{total} 字），请压缩到 800 字以内")
-            if any(len(x) > 220 for x in parts):
-                raise RuntimeError(f"rank {rank} 的总结单段超过 220 字，请分段")
-            joined = "".join(parts).casefold()
-            if joined == title.casefold() or joined == orig_title.casefold():
-                raise RuntimeError(f"rank {rank} 的总结只是重复标题")
-            entries.append({
-                "rank": rank, "src_rank": rank, "src": src, "title": title,
-                "orig_title": orig_title, "parts": parts,
-                "summary": "\n".join(parts), "url": src.get("url") or "",
-                "node": src.get("node") or "", "author": src.get("author") or "",
-                "published": src.get("published") or "", "replies": src.get("replies"),
-                "content": src.get("content") or "",
-            })
-        if not (8 <= len(entries) <= TOP_N):
-            raise RuntimeError(f"去重后条目数应为 8–{TOP_N} 条，实际 {len(entries)} 条")
-        entries.sort(key=lambda x: x["src_rank"])
-        for i, e in enumerate(entries, 1):
-            e["rank"] = i
-        if not overview:
-            overview = "本期精选 V2EX 热门讨论，已剔除重复与同质话题，并附逐条详细 AI 解读。"
-        return overview, entries
-
-    # 旧格式兼容：{"overview","summaries":[...]}
-    overview = clean_inline(str(data.get("overview") or ""), 180) if isinstance(data, dict) else ""
-    summaries = data.get("summaries") if isinstance(data, dict) else data
-    if not isinstance(summaries, list) or len(summaries) < TOP_N:
-        raise RuntimeError("ai_summaries.json 格式错误：需要新格式 items 或长度 20 的 summaries")
-    entries = []
-    for it, raw in zip(items, summaries):
+    clean = []
+    for i, raw in enumerate(summaries[:TOP_N], 1):
         if isinstance(raw, dict):
             raw = raw.get("summary") or ""
-        text = clean_inline(str(raw or ""), 150)
-        if len(text) < 8 or text == clean_inline(it["title"]):
-            raise RuntimeError(f"rank {it['rank']} 的 AI 总结过短或只是重复标题")
-        entries.append({
-            "rank": it["rank"], "src_rank": it["rank"], "src": it, "title": it["title"],
-            "orig_title": it["title"], "parts": [text], "summary": text,
-            "url": it.get("url") or "", "node": it.get("node") or "",
-            "author": it.get("author") or "", "published": it.get("published") or "",
-            "replies": it.get("replies"), "content": it.get("content") or "",
-        })
-    return overview or "本期精选 V2EX 热门讨论，并附逐条 AI 内容总结。", entries
+        s = clean_inline(str(raw or ""), 150)
+        if len(s) < 8:
+            raise RuntimeError(f"第 {i} 条 AI 总结过短或为空")
+        if s == clean_inline(items[i - 1]["title"]):
+            raise RuntimeError(f"第 {i} 条 AI 总结只是重复标题，请补充真正的总结")
+        clean.append(s)
+    if not overview:
+        overview = "本期精选 V2EX 热门讨论，按热度整理 Top 20 条，并附逐条 AI 内容总结。"
+    return overview, clean
 
 
 # ---------------------------------------------------------------- GitHub Pages
@@ -430,12 +361,12 @@ def wait_for_page(page_url, build_id, timeout=90):
 
 # ---------------------------------------------------------------- 页面 & 卡片
 
-def build_page(entries, overview, build_id, now, filtered_count=0):
+def build_page(pending, overview, summaries, build_id, now):
     ts = now.strftime("%Y-%m-%d %H:%M")
     cards = []
-    for it in entries:
+    for it, summary in zip(pending["items"], summaries):
         title = html.escape(it["title"], quote=False)
-        url = html.escape(it.get("url") or "", quote=True)
+        url = html.escape(it["url"], quote=True)
         node = html.escape(it.get("node") or "V2EX", quote=False)
         meta_parts = []
         if it.get("author"):
@@ -445,12 +376,7 @@ def build_page(entries, overview, build_id, now, filtered_count=0):
         if it.get("replies") is not None:
             meta_parts.append(f"{it['replies']} 回复")
         meta = html.escape(" · ".join(meta_parts), quote=False)
-        parts = it.get("parts") or [it.get("summary", "")]
-        if len(parts) > 1:
-            lis = "".join(f"<li>{html.escape(x, quote=False)}</li>" for x in parts)
-            summary_html = f"<ul>{lis}</ul>"
-        else:
-            summary_html = f"<p>{html.escape(parts[0], quote=False)}</p>"
+        summary_html = html.escape(summary, quote=False)
         content = it.get("content") or ""
         if content:
             excerpt = html.escape(content[:600] + ("…" if len(content) > 600 else ""), quote=False)
@@ -466,14 +392,13 @@ def build_page(entries, overview, build_id, now, filtered_count=0):
         <div class="topline"><span class="node">{node}</span></div>
         <h2><a href="{url}" target="_blank" rel="noopener">{title}</a></h2>
         <div class="meta">{meta}</div>
-        <div class="summary"><span class="ai-badge">AI 详细解读</span>{summary_html}</div>
+        <div class="summary"><span class="ai-badge">AI 总结</span><p>{summary_html}</p></div>
         {detail}
         <a class="source-link" href="{url}" target="_blank" rel="noopener">查看 V2EX 原帖 →</a>
       </div>
     </article>''')
     items_html = "\n".join(cards)
     overview_html = html.escape(overview, quote=False)
-    dedupe_note = f"（已过滤 {filtered_count} 条重复/同质话题）" if filtered_count > 0 else ""
     return f'''<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -507,8 +432,6 @@ def build_page(entries, overview, build_id, now, filtered_count=0):
   .summary {{ margin-top:10px; padding:10px 12px; background:#f7faff; border:1px solid #e5edff; border-radius:10px; }}
   .ai-badge {{ display:inline-block; font-size:10px; font-weight:800; color:#1d4ed8; letter-spacing:.05em; margin-bottom:4px; }}
   .summary p {{ margin:0; font-size:14px; line-height:1.72; color:#334155; }}
-  .summary ul {{ margin:0; padding-left:18px; }}
-  .summary li {{ font-size:14px; line-height:1.72; color:#334155; margin:3px 0; }}
   .origin {{ margin-top:9px; font-size:12.5px; color:#64748b; }}
   .origin summary {{ cursor:pointer; user-select:none; }}
   .origin p {{ margin:7px 0 0; padding:8px 10px; background:#fafafa; border-radius:8px; white-space:pre-wrap; line-height:1.65; color:#5b6576; }}
@@ -538,29 +461,28 @@ def build_page(entries, overview, build_id, now, filtered_count=0):
 
   <div class="list-head">
     <h2>热门讨论</h2>
-    <span>共 {len(entries)} 条{dedupe_note} · 点击标题查看原帖</span>
+    <span>共 {TOP_N} 条 · 点击标题查看原帖</span>
   </div>
 
   <main>
 {items_html}
   </main>
 
-  <footer>本页为 {ts}（北京时间）的独立快照，后续更新不会覆盖<br>由定时任务自动抓取、AI 翻译与总结并发布到 GitHub Pages · 构建 {build_id}</footer>
+  <footer>本页为 {ts}（北京时间）的独立快照，后续更新不会覆盖<br>由定时任务自动抓取、AI 总结并发布到 GitHub Pages · 构建 {build_id}</footer>
 </div>
 </body>
 </html>
 '''
 
 
-def build_card_text(entries, now, page_url, filtered_count=0, n_head=5):
+def build_card_text(pending, now, page_url, n_head=5):
     ts = now.strftime("%m-%d %H:%M")
-    lines = [f"### V2EX 热榜 · {ts}", ""]
-    for it in entries[:n_head]:
-        title = md_escape(clean_inline(it["title"], 60))
+    lines = [f"### V2EX 热榜 Top{TOP_N} · {ts}", ""]
+    for it in pending["items"][:n_head]:
+        title = md_escape(clean_inline(it["title"], 70))
         lines.append(f"**{it['rank']}.** [{title}]({page_url})")
         lines.append("")
-    note = f"本期去重后共 {len(entries)} 条" + (f"（过滤 {filtered_count} 条重复话题）" if filtered_count else "")
-    lines.append(f"{note}，均已译为中文并附 AI 详细要点，点击任一标题或下方按钮查看。")
+    lines.append("完整 20 条标题与 AI 总结已更新，点击任一标题或下方按钮查看。")
     return "\n".join(lines)
 
 
@@ -612,58 +534,16 @@ def send_dingtalk_card(title, text, btn_title, btn_url):
     return result
 
 
-# ---------------------------------------------------------------- 合集索引 feed.json
-
-def load_feed_items():
-    """读取远端 feed.json（没有则用本地副本），返回条目列表。"""
-    g = github_config()
-    repo, branch = g["repo"], g.get("branch", "main")
-    try:
-        data = github_request("GET", f"/repos/{repo}/contents/feed.json?ref={urllib.parse.quote(branch, safe='')}")
-        obj = json.loads(base64.b64decode(data["content"]).decode("utf-8"))
-        if isinstance(obj, dict) and isinstance(obj.get("items"), list):
-            return [x for x in obj["items"] if isinstance(x, dict)]
-    except Exception as e:  # noqa: BLE001
-        log(f"FEED remote read skipped: {e}")
-    if FEED_PATH.exists():
-        try:
-            obj = json.loads(FEED_PATH.read_text(encoding="utf-8"))
-            if isinstance(obj, dict) and isinstance(obj.get("items"), list):
-                return [x for x in obj["items"] if isinstance(x, dict)]
-        except Exception as e:  # noqa: BLE001
-            log(f"FEED local read skipped: {e}")
-    return []
-
-
-def upsert_feed(entry, now):
-    """把本期登记进 feed.json；返回 (文本, 条目数)。按 id 去重、按时间倒序、只保留最近 30 天。"""
-    items = [x for x in load_feed_items() if x.get("id") != entry["id"]]
-    items.append(entry)
-    cutoff = (now - timedelta(days=FEED_KEEP_DAYS)).strftime("%Y%m%d")
-    items = [x for x in items if str(x.get("date") or "") >= cutoff]
-    items.sort(key=lambda x: str(x.get("id") or ""), reverse=True)
-    obj = {"updated": now.strftime("%Y-%m-%d %H:%M:%S"), "items": items}
-    txt = json.dumps(obj, ensure_ascii=False, indent=1)
-    FEED_PATH.write_text(txt, encoding="utf-8")
-    return txt, len(items)
-
-
-def should_send_dingtalk(now):
-    """钉钉卡片保持原计划：每天 09:00–18:00 整点发送；08/19/20 点等 news-hub 更新班次只写页面和 feed。"""
-    return 9 <= now.hour <= 18
-
-
 def do_publish(skip_publish=False, skip_send=False):
     pending = load_pending()
-    overview, entries = load_ai_output(pending["items"])
-    filtered_count = TOP_N - len(entries)
+    overview, summaries = load_ai_output(pending["items"])
     now = now_cn()
     run_id = now.strftime("%Y%m%d-%H%M%S")
     build_id = run_id
     snapshot_path = f"history/{run_id}.html"
     g = github_config()
     snapshot_url = g["pages_url"].rstrip("/") + f"/{snapshot_path}"
-    page_html = build_page(entries, overview, build_id, now, filtered_count)
+    page_html = build_page(pending, overview, summaries, build_id, now)
 
     HTML_PATH.write_text(page_html, encoding="utf-8")
     snapshot_file = BASE_DIR / snapshot_path
@@ -671,43 +551,29 @@ def do_publish(skip_publish=False, skip_send=False):
     snapshot_file.write_text(page_html, encoding="utf-8")
 
     if skip_publish:
-        log(f"PREVIEW build_id={build_id} items={len(entries)} bytes={len(page_html.encode('utf-8'))} snapshot={snapshot_path}")
-        print(f"PREVIEW OK {HTML_PATH} build_id={build_id} items={len(entries)} snapshot={snapshot_url}")
+        log(f"PREVIEW build_id={build_id} bytes={len(page_html.encode('utf-8'))} snapshot={snapshot_path}")
+        print(f"PREVIEW OK {HTML_PATH} build_id={build_id} snapshot={snapshot_url}")
         return
 
-    entry = {
-        "id": build_id,
-        "date": now.strftime("%Y%m%d"),
-        "time": now.strftime("%H:%M"),
-        "count": len(entries),
-        "top": [e["title"] for e in entries[:3]],
-        "url": snapshot_url,
-    }
-    feed_txt, feed_n = upsert_feed(entry, now)
     commit = publish_site(
-        {snapshot_path: page_html, "index.html": page_html, "feed.json": feed_txt},
+        {snapshot_path: page_html, "index.html": page_html},
         f"update V2EX hot page {now.strftime('%Y-%m-%d %H:%M')} [{run_id}]",
     )
-    log(f"PAGE published commit={commit} build_id={build_id} items={len(entries)} snapshot={snapshot_path} feed={feed_n}")
+    log(f"PAGE published commit={commit} build_id={build_id} snapshot={snapshot_path}")
     page_live = wait_for_page(snapshot_url, build_id, timeout=90)
     log(f"PAGE live_check build_id={build_id} url={snapshot_url} live={page_live}")
 
     if skip_send:
-        print(f"PUBLISHED commit={commit} build_id={build_id} items={len(entries)} live={page_live} snapshot={snapshot_url} feed={feed_n} (skip send)")
+        print(f"PUBLISHED commit={commit} build_id={build_id} live={page_live} snapshot={snapshot_url} (skip send)")
         return
 
-    if not should_send_dingtalk(now):
-        line = f"OK build_id={build_id} commit={commit} items={len(entries)} live={page_live} feed={feed_n} url={snapshot_url} dingtalk=skipped(off-schedule)"
-        log(line)
-        print(line)
-        return
-
+    # 卡片必须指向本期独立快照，后续更新首页不会改变该卡片看到的详情
     btn_url = snapshot_url
-    card_text = build_card_text(entries, now, btn_url, filtered_count, 5)
+    card_text = build_card_text(pending, now, btn_url, 5)
     CARD_PATH.write_text(card_text, encoding="utf-8")
-    title = f"V2EX 热榜 · {now.strftime('%m-%d %H:%M')}（{len(entries)}条）"
-    send_dingtalk_card(title, card_text, "查看本期完整榜单与 AI 解读", btn_url)
-    line = f"OK build_id={build_id} commit={commit} items={len(entries)} live={page_live} feed={feed_n} card_url={btn_url}"
+    title = f"V2EX 热榜 Top{TOP_N} · {now.strftime('%m-%d %H:%M')}"
+    send_dingtalk_card(title, card_text, "查看本期完整榜单与 AI 总结", btn_url)
+    line = f"OK build_id={build_id} commit={commit} live={page_live} card_url={btn_url}"
     log(line)
     print(line)
 
