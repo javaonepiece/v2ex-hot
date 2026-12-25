@@ -128,7 +128,12 @@ def _post_json(url, payload, api_key, timeout):
         method="POST",
     )
     with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return json.loads(resp.read().decode("utf-8", "ignore"))
+        status = getattr(resp, "status", 200)
+        raw = resp.read().decode("utf-8", "ignore")
+    try:
+        return json.loads(raw)
+    except ValueError:
+        raise RuntimeError(f"模型接口返回的不是 JSON（HTTP {status}，{len(raw)} 字节）：{raw[:200]!r}") from None
 
 
 def call_llm(messages, cfg, timeout=300):
@@ -170,6 +175,8 @@ def call_llm(messages, cfg, timeout=300):
                 raise RuntimeError(last_err) from None
             except Exception as e:  # noqa: BLE001
                 last_err = f"模型接口调用失败：{type(e).__name__}: {e}"
+                if "不是 JSON" in str(e):
+                    raise RuntimeError(last_err) from None
                 time.sleep(3 * (attempt + 1))
                 continue
         else:
