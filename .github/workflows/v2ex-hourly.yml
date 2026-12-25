@@ -1,0 +1,101 @@
+name: V2EX 热榜整点更新
+
+# 每天 08:00–20:00（Asia/Shanghai）每个整点执行一次，共 13 次/天。
+# GitHub Actions 的 cron 使用 UTC：UTC 00:00–12:00 = 北京时间 08:00–20:00。
+# 钉钉卡片由 v2ex_push.py 按北京时间判断，只在 09:00–18:00 的班次发送；
+# 08、19、20 点只更新页面、快照与 feed.json。
+on:
+  schedule:
+    - cron: "0 0-12 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "试运行：只抓取并生成 AI 总结，不发布页面、不发钉钉"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write   # v2ex_push.py publish 通过 GitHub API 提交快照/首页/feed.json
+  models: read      # 默认用 GitHub Models（GITHUB_TOKEN）生成中文标题与总结
+
+concurrency:
+  group: v2ex-hot-hourly
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: 拉取仓库
+        uses: actions/checkout@v4
+
+      - name: 安装 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 安装依赖
+        run: pip install -r requirements.txt
+
+      - name: 生成 config.json（钉钉与仓库配置来自 Secrets）
+        env:
+          DINGTALK_WEBHOOK: ${{ secrets.DINGTALK_WEBHOOK }}
+          DINGTALK_SECRET: ${{ secrets.DINGTALK_SECRET }}
+          PAGES_URL: ${{ vars.PAGES_URL }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          owner, repo = os.environ["GITHUB_REPOSITORY"].split("/", 1)
+          cfg = {
+              "webhook": (os.environ.get("DINGTALK_WEBHOOK") or "").strip(),
+              "secret": (os.environ.get("DINGTALK_SECRET") or "").strip(),
+              "github": {
+                  "repo": os.environ["GITHUB_REPOSITORY"],
+                  "branch": "main",
+                  "pages_url": (os.environ.get("PAGES_URL") or "").strip()
+                  or f"https://{owner.lower()}.github.io/{repo}",
+              },
+          }
+          with open("config.json", "w", encoding="utf-8") as f:
+              json.dump(cfg, f, ensure_ascii=False)
+          print("config.json ready: repo=%s pages_url=%s webhook=%s secret=%s" % (
+              cfg["github"]["repo"], cfg["github"]["pages_url"],
+              "set" if cfg["webhook"] else "MISSING", "set" if cfg["secret"] else "MISSING"))
+          PY
+
+      - name: 抓取 V2EX 热榜 Top20（含正文与回帖摘录）
+        run: python3 v2ex_push.py collect
+
+      - name: AI 生成中文标题、去重与详细要点总结
+        env:
+          # 默认：GitHub Models + 内置 GITHUB_TOKEN；如配置了 LLM_API_KEY 则改用该 OpenAI 兼容接口
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_BASE_URL: ${{ vars.LLM_BASE_URL }}
+          LLM_MODEL: ${{ vars.LLM_MODEL }}
+        run: python3 ai_summarize.py
+
+      - name: 发布快照与首页、登记 feed.json（09–18 点自动发钉钉）
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            echo "dry_run=true：只做本地预览，不发布、不发钉钉"
+            python3 v2ex_push.py publish --skip-publish
+          else
+            python3 v2ex_push.py publish
+          fi
+
+      - name: 上传本期产物（便于排查）
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v2ex-run-${{ github.run_id }}
+          retention-days: 7
+          if-no-files-found: ignore
+          path: |
+            pending.json
+            ai_summaries.json
+            last_card.md
+            v2ex_push.log
