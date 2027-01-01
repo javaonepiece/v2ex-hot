@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="v2ex-build-id" content="20270101-140349">
-<title>V2EX 热榜 Top 20 · 2027-01-01 14:03</title>
+<meta name="v2ex-build-id" content="20270101-151027">
+<title>V2EX 热榜 Top 20 · 2027-01-01 15:10</title>
 <style>
   :root { color-scheme: light; --ink:#172033; --muted:#6b7688; --line:#e7eaf0; --brand:#1f6feb; --bg:#f3f5f8; }
   * { box-sizing: border-box; }
@@ -52,12 +52,12 @@
   <header>
     <div class="kicker">V2EX · HOT TOP 20</div>
     <h1>V2EX 热榜 Top 20</h1>
-    <p class="sub">更新于 2027-01-01 14:03（北京时间） · 每天 09:00–18:00 每小时自动更新<br>数据来源：global.v2ex.co 热门榜 · 标题与内容由 AI 提炼</p>
+    <p class="sub">更新于 2027-01-01 15:10（北京时间） · 每天 09:00–18:00 每小时自动更新<br>数据来源：global.v2ex.co 热门榜 · 标题与内容由 AI 提炼</p>
   </header>
 
   <section class="overview">
     <div class="label">AI 本期速览</div>
-    <p>午后热榜：新增老程序员感慨三五百刀月费请三个顶级 AI 干活、效率自由兼得，回帖调侃客户早晚自己用 AI 实现；SparkCloud 声明掉榜，其余 19 条仍在榜。</p>
+    <p>下午热榜：新增肯德基下单近 200 次却在跨年夜被商家拉黑帖；钛盘 t.File 升至第 4、程序员感慨月花三五百刀请 AI 干活升至第 9；上期无正文的「2027，新年快乐啊！」掉榜，其余 19 条仍在。</p>
   </section>
 
   <div class="list-head">
@@ -71,7 +71,7 @@
       <div class="body">
         <div class="topline"><span class="node">职场话题</span></div>
         <h2><a href="https://global.v2ex.co/t/1269199" target="_blank" rel="noopener">看了两小时罗胖跨年演讲：还在强调学习，可我觉得学习无用</a></h2>
-        <div class="meta">@intoext · 2027-01-01 13:53:25 +08:00 · 30 回复</div>
+        <div class="meta">@intoext · 2027-01-01 14:23:16 +08:00 · 31 回复</div>
         <div class="summary"><span class="ai-badge">AI 详细解读</span><ul><li>楼主说自己昨天看了 2 小时罗胖（罗振宇）的跨年演讲，发现他仍在反复强调学习的重要性。</li><li>但楼主并不买账，认为对方本质是在打广告、圈用户，甚至直言“学习无用”，调侃睡觉时的幻想或者梦境，或许还有点用。帖子暂无回帖。</li></ul></div>
         <details class="origin"><summary>查看原帖摘录</summary><p>当然，我知道其实他在搞广子，搞用户。
 实话说，学习无用，睡觉中的幻想或者梦境，或许还有点用</p></details>
@@ -104,6 +104,39 @@
     <article class="item">
       <div class="rank">04</div>
       <div class="body">
+        <div class="topline"><span class="node">分享创造</span></div>
+        <h2><a href="https://global.v2ex.co/t/1269231" target="_blank" rel="noopener">钛盘团队把同步盘拆出来用 Rust 重做成独立产品 t.File</a></h2>
+        <div class="meta">@qiuai · 2027-01-01 15:05:40 +08:00 · 9 回复</div>
+        <div class="summary"><span class="ai-badge">AI 详细解读</span><ul><li>团队把之前塞在钛盘（tmp.link）里没做好的同步盘拆出解绑，用 Rust 重写同步核心、UI 升到 2.0，做成独立产品 t.File（tfile.app）。</li><li>选定本地文件夹即可在电脑、手机、NAS 间自动同步，文件只在本地硬盘、不上传云端；各平台有原生客户端，NAS 可跑约 40M 的 Docker 镜像，支持全量/按需同步，状态目录外置。</li><li>主打账号登录即连、设备直连不限速、网页临时取文件，直连不通有免费中继；个人免费 1 个同步盘，30 元终身 Pro 买断并每月送 10G 高速中继。</li><li>楼主抽 10 位留 base64 邮箱的朋友送终身 Pro；回帖问该模式是否需一台设备常在线。</li></ul></div>
+        <details class="origin"><summary>查看原帖摘录</summary><p>用过钛盘（ tmp.link ）的老朋友可能还有印象，之前我们在钛盘里尝试集成过一次同步盘功能。老实说，当时没做好——硬塞在网盘里逻辑很别扭，旧架构跑同步体验也不够稳。
+后来想明白了，网盘分享和本地同步本来就是两码事。所以我们干脆把同步盘从钛盘里彻底拆了出来，和钛盘解除绑定，单独做成了现在的 t.File（
+https://www.tfile.app
+）。底层同步核心用 Rust 从头重写了一遍，客户端 UI 也整个推倒重做到了现在的 2.0 版本。
+简单说，现在选好一个本地文件夹，它就能在你的电脑、手机和 NAS 之间自动同步。文件只保存在你自己的硬盘里，不上传云端，个人日常用完全免费；出门临时借别人没装软件的电脑，打开网页也能直接从自己在线的设备上把文件拉下来。
+重做之后现在的样子
+Windows 、macOS 、Linux 、iOS 、Android 都有独立的原生客户端（桌面端接了 Win11 资源管理器原生状态绿勾）
+NAS 可以直接跑 Docker ，单容器镜像大概 40M ，打开网页扫个码就能配好
+支持全量同步、按需同步，小容量设备也可以不绑本地目录，只用来搜索和按需下载
+状态数据全部外置在软件自己的目录里，不会在你的代码仓或照片文件夹里生成隐藏目录
+已经有 Syncthing 了，为什么还要自己写
+Syncthing 很稳，我自己以前也用。主要还是给身边的朋友或同事…</p></details>
+        <a class="source-link" href="https://global.v2ex.co/t/1269231" target="_blank" rel="noopener">查看 V2EX 原帖 →</a>
+      </div>
+    </article>
+    <article class="item">
+      <div class="rank">05</div>
+      <div class="body">
+        <div class="topline"><span class="node">iPhone</span></div>
+        <h2><a href="https://global.v2ex.co/t/1269201" target="_blank" rel="noopener">犹豫要不要把 iPhone 从 iOS 16 升级到 iOS 27</a></h2>
+        <div class="meta">@jiuzhougege · 2027-01-01 14:16:33 +08:00 · 8 回复</div>
+        <div class="summary"><span class="ai-badge">AI 详细解读</span><ul><li>楼主平时会自己做一些 app 自用，正在犹豫要不要把 iPhone 从 iOS 16 升到 iOS 27。</li><li>回帖多数劝升：有人认为 iOS 27 主要是性能优化，对比 iOS 16 提升明显；有用户从 iOS 16.8 升到 27.3.1 后感觉更流畅。</li><li>也有人给出保守原则“问就是不用”，等真的不能用了、不好用了自然会升。</li></ul></div>
+        <details class="origin"><summary>查看原帖摘录</summary><p>平时做一些 app 自用</p></details>
+        <a class="source-link" href="https://global.v2ex.co/t/1269201" target="_blank" rel="noopener">查看 V2EX 原帖 →</a>
+      </div>
+    </article>
+    <article class="item">
+      <div class="rank">06</div>
+      <div class="body">
         <div class="topline"><span class="node">问与答</span></div>
         <h2><a href="https://global.v2ex.co/t/1269206" target="_blank" rel="noopener">KYC 要地址证明，但现有证明只有公司名称和信用代码、没有地址</a></h2>
         <div class="meta">@hackfly · 2027-01-01 13:43:41 +08:00 · 8 回复</div>
@@ -114,18 +147,49 @@
       </div>
     </article>
     <article class="item">
-      <div class="rank">05</div>
+      <div class="rank">07</div>
       <div class="body">
-        <div class="topline"><span class="node">iPhone</span></div>
-        <h2><a href="https://global.v2ex.co/t/1269201" target="_blank" rel="noopener">犹豫要不要把 iPhone 从 iOS 16 升级到 iOS 27</a></h2>
-        <div class="meta">@jiuzhougege · 2027-01-01 11:15:52 +08:00 · 6 回复</div>
-        <div class="summary"><span class="ai-badge">AI 详细解读</span><ul><li>楼主平时会自己做一些 app 自用，正在犹豫要不要把 iPhone 从 iOS 16 升到 iOS 27。</li><li>回帖多数劝升：有人认为 iOS 27 主要是性能优化，对比 iOS 16 提升明显；有用户从 iOS 16.8 升到 27.3.1 后感觉更流畅。</li><li>也有人给出保守原则“问就是不用”，等真的不能用了、不好用了自然会升。</li></ul></div>
-        <details class="origin"><summary>查看原帖摘录</summary><p>平时做一些 app 自用</p></details>
-        <a class="source-link" href="https://global.v2ex.co/t/1269201" target="_blank" rel="noopener">查看 V2EX 原帖 →</a>
+        <div class="topline"><span class="node">问与答</span></div>
+        <h2><a href="https://global.v2ex.co/t/1269207" target="_blank" rel="noopener">有没有觉得各家的 personal agent 有点像在“蒸馏”用户</a></h2>
+        <div class="meta">@Pzdmultiverse · 2027-01-01 14:26:41 +08:00 · 7 回复</div>
+        <div class="summary"><span class="ai-badge">AI 详细解读</span><ul><li>楼主发帖讨论：各家厂商都在做 personal agent，用户还要花钱使用，而 agent 把用户的使用习惯数据全部收走，相当于把大家都给“蒸馏”了，问其他人有没有同感。</li><li>帖子暂无回帖；正文较短，仅表达上述观点，没有给出具体产品或案例。</li></ul></div>
+        <details class="origin"><summary>查看原帖摘录</summary><p>各个厂家都在做这个 personal agent，我们还要花钱使用，这个 personal agent 把我们的使用习惯数据全都给拿去，把大家都给蒸馏了，有没有这种感觉～～～</p></details>
+        <a class="source-link" href="https://global.v2ex.co/t/1269207" target="_blank" rel="noopener">查看 V2EX 原帖 →</a>
       </div>
     </article>
     <article class="item">
-      <div class="rank">06</div>
+      <div class="rank">08</div>
+      <div class="body">
+        <div class="topline"><span class="node">程序员</span></div>
+        <h2><a href="https://global.v2ex.co/t/1269213" target="_blank" rel="noopener">Grok 5 开启测试，官方评分称全面超越 Opus 5.6 和 GPT-6.3 Astra</a></h2>
+        <div class="meta">@Fizee · 2027-01-01 14:23:35 +08:00 · 7 回复</div>
+        <div class="summary"><span class="ai-badge">AI 详细解读</span><ul><li>楼主发帖称 Grok 5 已开启测试，引用官方评分认为其基本全面超越 Opus 5.6 和 GPT-6.3 Astra，附了官方说明链接，感叹“看起来是要站起来了”。</li><li>回帖有人说这是 neon 的上位替代，参数看着不大、期待价格能打下来；也有人关心正式版何时发布，表示现在急需。</li></ul></div>
+        <details class="origin"><summary>查看原帖摘录</summary><p>看官方的评分，基本可以说全面超越 Opus5.6 和 GPT-6.3 Astra，见官方说明：
+https://spacexsi.com/news/grok-5
+看起来是要站起来了</p></details>
+        <a class="source-link" href="https://global.v2ex.co/t/1269213" target="_blank" rel="noopener">查看 V2EX 原帖 →</a>
+      </div>
+    </article>
+    <article class="item">
+      <div class="rank">09</div>
+      <div class="body">
+        <div class="topline"><span class="node">程序员</span></div>
+        <h2><a href="https://global.v2ex.co/t/1269235" target="_blank" rel="noopener">月花三五百刀请三个顶级 AI 干活，老程序员感慨现在太幸福</a></h2>
+        <div class="meta">@mogutouer · 2027-01-01 14:35:18 +08:00 · 7 回复</div>
+        <div class="summary"><span class="ai-badge">AI 详细解读</span><ul><li>楼主是做了二十多年开发的老程序员（Flash AS、RIA、H5、iOS 都做过），感叹如今每月 200 刀 Claude + 200 刀 GPT，Gemini Neon 出了再加 99.99 刀，三五百刀就能让顶级模型 24 小时干活，以前两人一个月的工作现在一晚上跑完。</li><li>工具换成 T3 Code、Orca 后手机随时接入，在客户现场一会儿就能改好、测试并上线；几千到一万块的 Mac mini 胜过当年几万的黑苹果，语音输入加 AI 整理也减少了理解偏差。</li><li>回帖泼冷水：调侃几天或一年后客户也能花三五百刀自己实现，认为软件没有护城河、企业不再为软件付费；楼主回应要拥抱变化。</li></ul></div>
+        <details class="origin"><summary>查看原帖摘录</summary><p>回忆起几年前 cursor 里跟 Sonnet 3.5 吵架的日子，半夜都要给他气笑。
+而现在，我是真的发自内心的笑。
+话说从 flash 时代所谓的 AS 脚本到现在，也有二十多年了，比较惭愧的是也没做出什么惊天动地的作品，陷在养家糊口和车房自由的路上不能自拔。你或许可以说这是个爱好也可以说这是个工作，总之生命不止折腾不止。
+但是我想说，现在比起以前可真是太幸福了。
+以前什么都要自己写，杂活儿累活儿自己干，很早以前还有个 RIA(Rich Internet Application) 的概念不知道还有多少人记得，相当于现在的 H5 应用吧。那时候为了方便，还写了不少 UI 组件，用 xml 就能组装起一套统一的 dashboard。
+到了后面 H5 APP，一大堆 css 完全跟业务逻辑挨不上边，用户体验想做好一点，在 UI/UX js css 上花的时间比研究架构优化业务逻辑花的时间还多几倍，尤其是 objc 写 iOS APP 的时候，真是烦人，感觉时间都浪费在了非核心功能上。但用户体验不好，我也是无法接受，所以都是前几天写核心，后面一两个星期都在优化 UI/UX。
+后面实在受不了，找了两个帮手，一个月四五千还要买社保，现在四五千也不可能找到人了，加上这种用户体验的事情是自己慢慢调慢慢试才有感觉，叫人干出来总是哪里不对。一段时间杂活儿累活儿又自己接回来干。
+现在可不一样了兄弟们…</p></details>
+        <a class="source-link" href="https://global.v2ex.co/t/1269235" target="_blank" rel="noopener">查看 V2EX 原帖 →</a>
+      </div>
+    </article>
+    <article class="item">
+      <div class="rank">10</div>
       <div class="body">
         <div class="topline"><span class="node">分享创造</span></div>
         <h2><a href="https://global.v2ex.co/t/1269211" target="_blank" rel="noopener">跨年整理相册做了个 9.9 元买断的 iPhone 相似照片清理工具</a></h2>
@@ -141,7 +205,7 @@ https://apps.apple.com/cn/app/id6846131321
       </div>
     </article>
     <article class="item">
-      <div class="rank">07</div>
+      <div class="rank">11</div>
       <div class="body">
         <div class="topline"><span class="node">分享发现</span></div>
         <h2><a href="https://global.v2ex.co/t/1269214" target="_blank" rel="noopener">新的一年，分享一个看景色听声音的纯放松小游戏</a></h2>
@@ -160,7 +224,7 @@ https://boat.7760442.xyz/</p></details>
       </div>
     </article>
     <article class="item">
-      <div class="rank">08</div>
+      <div class="rank">12</div>
       <div class="body">
         <div class="topline"><span class="node">职场话题</span></div>
         <h2><a href="https://global.v2ex.co/t/1269216" target="_blank" rel="noopener">感觉 2027 年 remote 工作机会越来越少了</a></h2>
@@ -174,22 +238,11 @@ nginx 做反向代理，后面有个 express+graphQL 的服务，再后面就是
       </div>
     </article>
     <article class="item">
-      <div class="rank">09</div>
-      <div class="body">
-        <div class="topline"><span class="node">问与答</span></div>
-        <h2><a href="https://global.v2ex.co/t/1269207" target="_blank" rel="noopener">有没有觉得各家的 personal agent 有点像在“蒸馏”用户</a></h2>
-        <div class="meta">@Pzdmultiverse · 2027-01-01 13:50:32 +08:00 · 5 回复</div>
-        <div class="summary"><span class="ai-badge">AI 详细解读</span><ul><li>楼主发帖讨论：各家厂商都在做 personal agent，用户还要花钱使用，而 agent 把用户的使用习惯数据全部收走，相当于把大家都给“蒸馏”了，问其他人有没有同感。</li><li>帖子暂无回帖；正文较短，仅表达上述观点，没有给出具体产品或案例。</li></ul></div>
-        <details class="origin"><summary>查看原帖摘录</summary><p>各个厂家都在做这个 personal agent，我们还要花钱使用，这个 personal agent 把我们的使用习惯数据全都给拿去，把大家都给蒸馏了，有没有这种感觉～～～</p></details>
-        <a class="source-link" href="https://global.v2ex.co/t/1269207" target="_blank" rel="noopener">查看 V2EX 原帖 →</a>
-      </div>
-    </article>
-    <article class="item">
-      <div class="rank">10</div>
+      <div class="rank">13</div>
       <div class="body">
         <div class="topline"><span class="node">OpenAI</span></div>
         <h2><a href="https://global.v2ex.co/t/1269230" target="_blank" rel="noopener">这次重置后额度拉了，掉得飞快</a></h2>
-        <div class="meta">@jiuzhougege · 2027-01-01 14:01:55 +08:00 · 5 回复</div>
+        <div class="meta">@jiuzhougege · 2027-01-01 14:04:55 +08:00 · 6 回复</div>
         <div class="summary"><span class="ai-badge">AI 详细解读</span><ul><li>楼主在 OpenAI 节点反馈，这次额度重置后掉得飞快：一个对话 2 小时就掉了 30%，而昨天还根本蹬不动。</li><li>回帖有人猜是不是用了 anti，楼主回复是 ChatGPT；也有人提醒检查是否选错模型，自己曾把 Astra 选成 6.2。</li><li>还有回帖指出快速模式此前免费，今天起会消耗更多额度，任务不急记得关掉。</li></ul></div>
         <details class="origin"><summary>查看原帖摘录</summary><p>1 个对话 2 小时掉了 30%了
 昨天还蹬不动呢</p></details>
@@ -197,11 +250,11 @@ nginx 做反向代理，后面有个 express+graphQL 的服务，再后面就是
       </div>
     </article>
     <article class="item">
-      <div class="rank">11</div>
+      <div class="rank">14</div>
       <div class="body">
         <div class="topline"><span class="node">问与答</span></div>
         <h2><a href="https://global.v2ex.co/t/1269204" target="_blank" rel="noopener">你们的 DMIT 还能用吗？换 IP 后丢包率大幅上升</a></h2>
-        <div class="meta">@RangerWolf · 2027-01-01 11:44:09 +08:00 · 4 回复</div>
+        <div class="meta">@RangerWolf · 2027-01-01 14:30:28 +08:00 · 5 回复</div>
         <div class="summary"><span class="ai-badge">AI 详细解读</span><ul><li>楼主使用 DMIT 主机此前一直比较稳定，今天发现旧 IP 要被回收，换新 IP 后 ping 检测丢包率约 25%，网络为江苏移动，发帖问大家是否还能正常使用。</li><li>回帖有人表示今天美西方向线路也“炸了”，与楼主遇到的丢包状况吻合。</li></ul></div>
         <details class="origin"><summary>查看原帖摘录</summary><p>之前使用比较稳定，今天发现老的 IP 要被回收。
 也不知道是不是错觉，换了新 IP ping 检测测试，丢包率 25%这样
@@ -210,20 +263,7 @@ nginx 做反向代理，后面有个 express+graphQL 的服务，再后面就是
       </div>
     </article>
     <article class="item">
-      <div class="rank">12</div>
-      <div class="body">
-        <div class="topline"><span class="node">程序员</span></div>
-        <h2><a href="https://global.v2ex.co/t/1269213" target="_blank" rel="noopener">Grok 5 开启测试，官方评分称全面超越 Opus 5.6 和 GPT-6.3 Astra</a></h2>
-        <div class="meta">@Fizee · 2027-01-01 12:23:11 +08:00 · 4 回复</div>
-        <div class="summary"><span class="ai-badge">AI 详细解读</span><ul><li>楼主发帖称 Grok 5 已开启测试，引用官方评分认为其基本全面超越 Opus 5.6 和 GPT-6.3 Astra，附了官方说明链接，感叹“看起来是要站起来了”。</li><li>回帖有人说这是 neon 的上位替代，参数看着不大、期待价格能打下来；也有人关心正式版何时发布，表示现在急需。</li></ul></div>
-        <details class="origin"><summary>查看原帖摘录</summary><p>看官方的评分，基本可以说全面超越 Opus5.6 和 GPT-6.3 Astra，见官方说明：
-https://spacexsi.com/news/grok-5
-看起来是要站起来了</p></details>
-        <a class="source-link" href="https://global.v2ex.co/t/1269213" target="_blank" rel="noopener">查看 V2EX 原帖 →</a>
-      </div>
-    </article>
-    <article class="item">
-      <div class="rank">13</div>
+      <div class="rank">15</div>
       <div class="body">
         <div class="topline"><span class="node">程序员</span></div>
         <h2><a href="https://global.v2ex.co/t/1269232" target="_blank" rel="noopener">全币种 Visa 卡不能用了？传言 OpenAI 和 Gemini 将封杀大陆银行卡</a></h2>
@@ -234,25 +274,23 @@ https://spacexsi.com/news/grok-5
       </div>
     </article>
     <article class="item">
-      <div class="rank">14</div>
+      <div class="rank">16</div>
       <div class="body">
-        <div class="topline"><span class="node">程序员</span></div>
-        <h2><a href="https://global.v2ex.co/t/1269235" target="_blank" rel="noopener">月花三五百刀请三个顶级 AI 干活，老程序员感慨现在太幸福</a></h2>
-        <div class="meta">@mogutouer · 2027-01-01 13:48:07 +08:00 · 4 回复</div>
-        <div class="summary"><span class="ai-badge">AI 详细解读</span><ul><li>楼主是做了二十多年开发的老程序员（Flash AS、RIA、H5、iOS 都做过），感叹如今每月 200 刀 Claude + 200 刀 GPT，Gemini Neon 出了再加 99.99 刀，三五百刀就能让顶级模型 24 小时干活，以前两人一个月的工作现在一晚上跑完。</li><li>工具换成 T3 Code、Orca 后手机随时接入，在客户现场一会儿就能改好、测试并上线；几千到一万块的 Mac mini 胜过当年几万的黑苹果，语音输入加 AI 整理也减少了理解偏差。</li><li>回帖泼冷水：调侃几天或一年后客户也能花三五百刀自己实现，认为软件没有护城河、企业不再为软件付费；楼主回应要拥抱变化。</li></ul></div>
-        <details class="origin"><summary>查看原帖摘录</summary><p>回忆起几年前 cursor 里跟 Sonnet 3.5 吵架的日子，半夜都要给他气笑。
-而现在，我是真的发自内心的笑。
-话说从 flash 时代所谓的 AS 脚本到现在，也有二十多年了，比较惭愧的是也没做出什么惊天动地的作品，陷在养家糊口和车房自由的路上不能自拔。你或许可以说这是个爱好也可以说这是个工作，总之生命不止折腾不止。
-但是我想说，现在比起以前可真是太幸福了。
-以前什么都要自己写，杂活儿累活儿自己干，很早以前还有个 RIA(Rich Internet Application) 的概念不知道还有多少人记得，相当于现在的 H5 应用吧。那时候为了方便，还写了不少 UI 组件，用 xml 就能组装起一套统一的 dashboard。
-到了后面 H5 APP，一大堆 css 完全跟业务逻辑挨不上边，用户体验想做好一点，在 UI/UX js css 上花的时间比研究架构优化业务逻辑花的时间还多几倍，尤其是 objc 写 iOS APP 的时候，真是烦人，感觉时间都浪费在了非核心功能上。但用户体验不好，我也是无法接受，所以都是前几天写核心，后面一两个星期都在优化 UI/UX。
-后面实在受不了，找了两个帮手，一个月四五千还要买社保，现在四五千也不可能找到人了，加上这种用户体验的事情是自己慢慢调慢慢试才有感觉，叫人干出来总是哪里不对。一段时间杂活儿累活儿又自己接回来干。
-现在可不一样了兄弟们…</p></details>
-        <a class="source-link" href="https://global.v2ex.co/t/1269235" target="_blank" rel="noopener">查看 V2EX 原帖 →</a>
+        <div class="topline"><span class="node">生活</span></div>
+        <h2><a href="https://global.v2ex.co/t/1269250" target="_blank" rel="noopener">下单近 200 次肯德基外送，今年最后一天被商家拉黑</a></h2>
+        <div class="meta">@ftwindycn · 2027-01-01 15:06:23 +08:00 · 3 回复</div>
+        <div class="summary"><span class="ai-badge">AI 详细解读</span><ul><li>楼主自述今年在肯德基外送下单近 200 次，因 6、7 月起长期定时点炸全鸡被店员记住（备注总是要番茄酱和吸管），此后多次遇到漏可乐、漏 0.9 元料包、可乐撒漏、出餐超时、降温天超 1 小时 20 分钟才送到且餐凉等问题，之前只致电店铺、未走平台索赔，后来也会提出补偿可乐、汉堡。</li><li>楼主称曾因炸鸡发柴在美团给过一次差评，店铺回电称影响考核后便不再给；上周四店员主动提出补两个原味鸡，12 月 31 日他照常下单并在备注里写上这两只补偿鸡，结果店铺显示“暂时无法为您服务”，美团客服称是商家设置，才意识到被拉黑。</li><li>回帖认为商家有权不服务，劝换一家或吃麦当劳，反问“这肯德基就这么非吃不可吗”。</li></ul></div>
+        <details class="origin"><summary>查看原帖摘录</summary><p>今年 6,7 月份长期定时点炸全鸡或者炸全鸡加可乐套餐，有好几次漏可乐致电过去店员一开始不相信那我说查监控吧，核实后确实少了也不致歉轻飘飘一句反正你也经常点下次补你嘛，后续了解到因为我备注都是“需要番茄酱和吸管”，导致店员记住了我，我也就同意了。
+后面看视频看到评论区有人说肯德基服务挺好的漏餐还会主动送小食之类的，之后有次漏餐我就提了一句能送杯可乐吗？对方迟疑了一会最后同意了，后面点餐过程中偶有几次出现少了我购买的料包（0.9 元的那个），料包给错，撒了可乐，出餐超时的情况，对方没有第一时间致歉我都主动询问能否补偿可乐，但我认为这应该由店员主动提出更为合适。
+中间有段差评经历，因为我多次点炸全鸡有次上午点了吃起来鸡肉明显不对是那种丝缕状一点也不嫩于是我在美团上给了个差评说明今天炸鸡味道不对过了几天店铺致电说明了情况态度也很好我也没计较，后面对方表示差评会对考核有影响希望不要给差评了，后面我都没有给过差评了。
+从始至终我都从未通过平台申请过任何有关赔偿都是直接致电店铺的。
+最近的两次致电情况是由于天气降温导致外送都超 1 个小时 20 多分钟才送到，说下具体情况：
+连续点了一周的奥尔良鸡腿堡，因为下雪我也理解冷了算正常，可是连续 3 天送来的都是冷的我就拨打了电话让店员把热水袋夹在两汉堡中间也没提补偿，但是第二天又超时了还没放热水袋我就说食物冷了，对方好似我是想来白嫖的说下次补你一小…</p></details>
+        <a class="source-link" href="https://global.v2ex.co/t/1269250" target="_blank" rel="noopener">查看 V2EX 原帖 →</a>
       </div>
     </article>
     <article class="item">
-      <div class="rank">15</div>
+      <div class="rank">17</div>
       <div class="body">
         <div class="topline"><span class="node">奇怪的刘日天</span></div>
         <h2><a href="https://global.v2ex.co/t/1269208" target="_blank" rel="noopener">尝试用 WireGuard 跨地域组网，让香港机器外访流量绕行韩国</a></h2>
@@ -267,7 +305,18 @@ https://hhacker.com/2027/01/01/%E5%A6%82%E4%BD%95%E5%B0%86%E4%B8%A4%E5%8F%B0linu
       </div>
     </article>
     <article class="item">
-      <div class="rank">16</div>
+      <div class="rank">18</div>
+      <div class="body">
+        <div class="topline"><span class="node">分享发现</span></div>
+        <h2><a href="https://global.v2ex.co/t/1269217" target="_blank" rel="noopener">用 Claude 分析汇总了一整年的健康数据</a></h2>
+        <div class="meta">@eventlooped · 2027-01-01 15:06:05 +08:00 · 3 回复</div>
+        <div class="summary"><span class="ai-badge">AI 详细解读</span><ul><li>楼主发帖称用 Claude 帮自己分析汇总了一整年的健康数据，属于分享发现类内容。</li><li>原帖没有正文（无正文或抓取失败），仅能从标题和回帖判断：楼主在回帖中提到内容以图片形式发布、点击图片跳转可获得更好排版，并称“小红书帖子，电脑观看更佳”，具体分析结果和数据无法从原帖获取。</li></ul></div>
+        
+        <a class="source-link" href="https://global.v2ex.co/t/1269217" target="_blank" rel="noopener">查看 V2EX 原帖 →</a>
+      </div>
+    </article>
+    <article class="item">
+      <div class="rank">19</div>
       <div class="body">
         <div class="topline"><span class="node">分享创造</span></div>
         <h2><a href="https://global.v2ex.co/t/1269219" target="_blank" rel="noopener">做了网站导航站 SiteRoam，想找回以前逛互联网发现有趣小站的感觉</a></h2>
@@ -297,29 +346,7 @@ AI 工具、开发者工具、开源项目
       </div>
     </article>
     <article class="item">
-      <div class="rank">17</div>
-      <div class="body">
-        <div class="topline"><span class="node">分享创造</span></div>
-        <h2><a href="https://global.v2ex.co/t/1269231" target="_blank" rel="noopener">钛盘团队把同步盘拆出来用 Rust 重做成独立产品 t.File</a></h2>
-        <div class="meta">@qiuai · 2027-01-01 13:33:18 +08:00 · 3 回复</div>
-        <div class="summary"><span class="ai-badge">AI 详细解读</span><ul><li>团队把之前塞在钛盘（tmp.link）里没做好的同步盘拆出解绑，用 Rust 重写同步核心、UI 升到 2.0，做成独立产品 t.File（tfile.app）。</li><li>选定本地文件夹即可在电脑、手机、NAS 间自动同步，文件只在本地硬盘、不上传云端；各平台有原生客户端，NAS 可跑约 40M 的 Docker 镜像，支持全量/按需同步，状态目录外置。</li><li>主打账号登录即连、设备直连不限速、网页临时取文件，直连不通有免费中继；个人免费 1 个同步盘，30 元终身 Pro 买断并每月送 10G 高速中继。</li><li>楼主抽 10 位留 base64 邮箱的朋友送终身 Pro；回帖问该模式是否需一台设备常在线。</li></ul></div>
-        <details class="origin"><summary>查看原帖摘录</summary><p>用过钛盘（ tmp.link ）的老朋友可能还有印象，之前我们在钛盘里尝试集成过一次同步盘功能。老实说，当时没做好——硬塞在网盘里逻辑很别扭，旧架构跑同步体验也不够稳。
-后来想明白了，网盘分享和本地同步本来就是两码事。所以我们干脆把同步盘从钛盘里彻底拆了出来，和钛盘解除绑定，单独做成了现在的 t.File（
-https://www.tfile.app
-）。底层同步核心用 Rust 从头重写了一遍，客户端 UI 也整个推倒重做到了现在的 2.0 版本。
-简单说，现在选好一个本地文件夹，它就能在你的电脑、手机和 NAS 之间自动同步。文件只保存在你自己的硬盘里，不上传云端，个人日常用完全免费；出门临时借别人没装软件的电脑，打开网页也能直接从自己在线的设备上把文件拉下来。
-重做之后现在的样子
-Windows 、macOS 、Linux 、iOS 、Android 都有独立的原生客户端（桌面端接了 Win11 资源管理器原生状态绿勾）
-NAS 可以直接跑 Docker ，单容器镜像大概 40M ，打开网页扫个码就能配好
-支持全量同步、按需同步，小容量设备也可以不绑本地目录，只用来搜索和按需下载
-状态数据全部外置在软件自己的目录里，不会在你的代码仓或照片文件夹里生成隐藏目录
-已经有 Syncthing 了，为什么还要自己写
-Syncthing 很稳，我自己以前也用。主要还是给身边的朋友或同事…</p></details>
-        <a class="source-link" href="https://global.v2ex.co/t/1269231" target="_blank" rel="noopener">查看 V2EX 原帖 →</a>
-      </div>
-    </article>
-    <article class="item">
-      <div class="rank">18</div>
+      <div class="rank">20</div>
       <div class="body">
         <div class="topline"><span class="node">分享创造</span></div>
         <h2><a href="https://global.v2ex.co/t/1269200" target="_blank" rel="noopener">LaunchPad 发布 1.1.0 新版：重做文件夹样式，新增隐藏 App</a></h2>
@@ -346,31 +373,9 @@ https://api.ihave.website/launchpad/download/</p></details>
         <a class="source-link" href="https://global.v2ex.co/t/1269200" target="_blank" rel="noopener">查看 V2EX 原帖 →</a>
       </div>
     </article>
-    <article class="item">
-      <div class="rank">19</div>
-      <div class="body">
-        <div class="topline"><span class="node">分享发现</span></div>
-        <h2><a href="https://global.v2ex.co/t/1269217" target="_blank" rel="noopener">用 Claude 分析汇总了一整年的健康数据</a></h2>
-        <div class="meta">@eventlooped · 2027-01-01 12:00:58 +08:00 · 2 回复</div>
-        <div class="summary"><span class="ai-badge">AI 详细解读</span><ul><li>楼主发帖称用 Claude 帮自己分析汇总了一整年的健康数据，属于分享发现类内容。</li><li>原帖没有正文（无正文或抓取失败），仅能从标题和回帖判断：楼主在回帖中提到内容以图片形式发布、点击图片跳转可获得更好排版，并称“小红书帖子，电脑观看更佳”，具体分析结果和数据无法从原帖获取。</li></ul></div>
-        
-        <a class="source-link" href="https://global.v2ex.co/t/1269217" target="_blank" rel="noopener">查看 V2EX 原帖 →</a>
-      </div>
-    </article>
-    <article class="item">
-      <div class="rank">20</div>
-      <div class="body">
-        <div class="topline"><span class="node">分享创造</span></div>
-        <h2><a href="https://global.v2ex.co/t/1269215" target="_blank" rel="noopener">2027，新年快乐啊！</a></h2>
-        <div class="meta">@amefys · 2027-01-01 11:01:35 +08:00 · 1 回复</div>
-        <div class="summary"><span class="ai-badge">AI 详细解读</span><ul><li>楼主在分享创造节点发帖“2027，新年快乐啊！”，原帖没有正文（无正文或抓取失败），仅能从标题和回帖判断，内容只是一条新年问候。</li><li>唯一一条回帖写着“新年新的毕业企划”，疑似提到新一年的毕业相关计划，但帖子里没有更多展开，信息有限。</li></ul></div>
-        
-        <a class="source-link" href="https://global.v2ex.co/t/1269215" target="_blank" rel="noopener">查看 V2EX 原帖 →</a>
-      </div>
-    </article>
   </main>
 
-  <footer>本页为 2027-01-01 14:03（北京时间）的独立快照，后续更新不会覆盖<br>由定时任务自动抓取、AI 翻译与总结并发布到 GitHub Pages · 构建 20270101-140349</footer>
+  <footer>本页为 2027-01-01 15:10（北京时间）的独立快照，后续更新不会覆盖<br>由定时任务自动抓取、AI 翻译与总结并发布到 GitHub Pages · 构建 20270101-151027</footer>
 </div>
 </body>
 </html>
